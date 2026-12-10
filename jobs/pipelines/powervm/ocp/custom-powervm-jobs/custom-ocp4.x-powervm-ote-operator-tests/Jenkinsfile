@@ -14,10 +14,12 @@ pipeline {
         string(defaultValue: '', description: 'Optional OCP build (quay image). Empty = latest stable build of the release, or latest build if there is no stable yet', name: 'Build')
         // Operator list is read from operators.conf on master every time the build page opens,
         // so a newly merged operator shows up without editing this file or running the job first.
+        // sandbox: false so a Jenkins admin approves just this script once (by its hash) instead of
+        // approving URL.getText for every sandboxed script.
         activeChoice(name: 'Operator', description: 'Operator to test (from scripts/operator/ote/operators.conf on master)',
             choiceType: 'PT_SINGLE_SELECT', filterable: false, filterLength: 1,
             script: groovyScript(
-                script: [classpath: [], oldScript: '', sandbox: true, script: '''
+                script: [classpath: [], oldScript: '', sandbox: false, script: '''
                     def url = 'https://raw.githubusercontent.com/ppc64le-cloud/jenkins-infra/master/scripts/operator/ote/operators.conf'
                     def names = []
                     new URL(url).getText().split('\\n').each { l ->
@@ -28,7 +30,7 @@ pipeline {
                     }
                     return names
                 '''],
-                fallbackScript: [classpath: [], oldScript: '', sandbox: true,
+                fallbackScript: [classpath: [], oldScript: '', sandbox: false,
                     script: "return ['ERROR: could not read operators.conf from GitHub, ask the job owners']"]))
         string(defaultValue: '', description: 'Optional operator image (repo:tag or repo@sha256:...). Empty = newest main build of the image in operators.conf', name: 'OperatorImage')
         string(defaultValue: '', description: 'Playbook operators only: catalog source index image. Empty = default redhat-operators catalog', name: 'IndexImage')
