@@ -1,4 +1,10 @@
 #!/bin/bash
+
+if [ -z "${SPO_CATALOGSOURCE_IMAGE:-}" ]; then
+    echo "ERROR: SPO_CATALOGSOURCE_IMAGE is empty. IndexImage must be provided."
+    exit 1
+fi
+
 echo 'Creating spo_vars.yaml'
 rm -rf ~/.ansible
 ansible all -m setup -a 'gather_subset=!all'
